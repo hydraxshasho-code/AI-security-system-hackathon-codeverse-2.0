@@ -336,10 +336,10 @@ A hackathon prototype should not be treated as a production security certificati
 |Role|Name|
 |-|-|
 |Team Leader|[Shashwat Shaurya](https://github.com/hydraxshasho-code)|
-|Team Member|[Vaibhav tripathi](https://github.com/Vaibhav-Santosh-Tripathi)|
-|Team Member|[Saikat kundu](https://github.com/kundusaikat770-ctrl)|
-|Team Member|[Jay agarwal](https://github.com/Lionheart1590)|
-|Team Member|[Prerak kailash dwivedi](https://github.com/prerak-kailash-dwivedi)|
+|Team Member|[Vaibhav Tripathi](https://github.com/Vaibhav-Santosh-Tripathi)|
+|Team Member|[Saikat Kundu](https://github.com/kundusaikat770-ctrl)|
+|Team Member|[Jay Agarwal](https://github.com/Lionheart1590)|
+|Team Member|[Prerak Kailash Dwivedi](https://github.com/prerak-kailash-dwivedi)|
 
 ## 
 
