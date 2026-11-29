@@ -1,0 +1,123 @@
+name: TrustFabric Nexus Enterprise DevSecOps CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  schedule:
+    - cron: "0 4 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  secret-and-static-security:
+    name: Secret Scan, SAST, Dependency & Rules Audit
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies (frozen lockfile)
+        run: bun install --frozen-lockfile
+
+      - name: 1. Gitleaks Secret Detection
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 2. TrustFabric Local Secret & Static Policy Gates
+        run: |
+          npm run security:secrets
+          npm run security:static
+
+      - name: 3. Dependency Vulnerability Audit
+        run: npm run security:dependencies
+
+      - name: 4. OSV-Scanner Vulnerability Scan
+        uses: google/osv-scanner-action/osv-scanner-action@v1
+        continue-on-error: false
+
+      - name: 5. Semgrep Zero Trust SAST
+        uses: returntocorp/semgrep-action@v1
+        with:
+          config: >-
+            p/owasp-top-ten
+            p/typescript
+            .semgrep.yml
+
+      - name: 6. TypeScript Strict Check & Firestore Rules Lint
+        run: |
+          npm run lint
+          npm run lint:rules
+
+      - name: 7. Full Security, Firestore Rules & Regression Test Suites
+        run: npx vitest run --fileParallelism=false
+
+      - name: 8. Production Frontend Build
+        run: npm run build
+
+  python-legacy-backend-security:
+    name: Legacy Python Backend Security & Pytest Suite
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python backend dependencies
+        working-directory: backend
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Compile-check Python backend sources
+        working-directory: backend
+        run: python -m compileall -q app tests
+
+      - name: Run Python Security & Regression Tests
+        working-directory: backend
+        run: pytest -q
+
+  container-and-dast:
+    name: Container Hardening & Trivy Image Scan
+    needs: [secret-and-static-security, python-legacy-backend-security]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: 9. Build Sandbox Worker Image
+        run: docker build -t trustfabric-sandbox-worker:ci ./docker/sandbox-worker
+
+      - name: 10. Trivy Container & Filesystem Vulnerability Scan
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: trustfabric-sandbox-worker:ci
+          format: table
+          exit-code: "1"
+          ignore-unfixed: true
+          severity: CRITICAL,HIGH

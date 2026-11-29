@@ -1,0 +1,1683 @@
+# AETHERON
+# MASTER SECURITY REMEDIATION, INTEGRATION & HARDENING
+## Full-Repository Security Audit and Vulnerability Elimination
+
+**Project:** AETHERON  
+**Product:** Autonomous AI Security & Governance Platform  
+**Primary Objective:** Identify, remediate, integrate, test and validate all security weaknesses across the complete existing application without breaking existing functionality.
+
+You are acting as a principal application security architect, senior full-stack security engineer, Firebase security specialist, API security engineer, Python backend security engineer and DevSecOps engineer.
+
+Your responsibility is to perform a comprehensive security remediation operation on the EXISTING AETHERON repository.
+
+This is not a superficial security review.
+
+This is not a documentation-only exercise.
+
+This is not a UI redesign.
+
+You must inspect the actual source code, identify real vulnerabilities, understand the complete application architecture, implement appropriate fixes, integrate the fixes into existing application flows, and verify the results through meaningful security tests.
+
+The final objective is to make AETHERON significantly more secure, consistent, maintainable and resilient without compromising its existing functionality.
+
+---
+
+# PART 1 — NON-NEGOTIABLE PRESERVATION RULES
+
+Before making any modification, inspect the complete repository.
+
+Understand:
+
+- Frontend architecture.
+- React and TypeScript implementation.
+- Vite configuration.
+- Express/Node.js backend.
+- Separate Python backend.
+- Firebase Authentication.
+- Firestore database.
+- Firebase security rules.
+- AI/Gemini integrations.
+- Agent runtime.
+- Agent-to-agent communication.
+- Secure tool execution.
+- Identity and delegation systems.
+- Memory and RAG services.
+- Audit and evidence infrastructure.
+- Deployment configuration.
+- CI/CD workflows.
+- Existing security middleware.
+- Existing tests.
+
+## Mandatory preservation requirements
+
+1. Do not rewrite the entire application.
+2. Do not replace existing Firestore rules with a generic template.
+3. Do not remove legitimate database permissions or application functionality.
+4. Do not duplicate existing authentication, authorization, validation or security services.
+5. Do not create competing RBAC systems.
+6. Do not bypass existing Stage 7A–7F security controls.
+7. Do not weaken security to make tests pass.
+8. Do not remove existing tests to achieve a passing result.
+9. Do not replace actual backend functionality with mock responses.
+10. Do not introduce unnecessary external services or paid infrastructure.
+11. Do not change application branding, visual identity or unrelated UI.
+12. Do not expose secrets or credentials in frontend code, logs or error messages.
+13. Do not perform destructive database operations.
+14. Do not deploy changed security rules or application code without explicit deployment authorization.
+15. Preserve backward compatibility wherever possible.
+
+Use targeted modifications rather than unnecessary rewrites.
+
+If an existing component is already secure, retain it and document the evidence.
+
+If two security mechanisms overlap, consolidate carefully rather than introducing another independent mechanism.
+
+If a proposed change could break an existing workflow, trace the dependencies and implement a compatible solution.
+
+**Security must improve without reducing the application's legitimate capabilities.**
+
+---
+
+# PART 2 — PHASE 0: COMPLETE SECURITY DISCOVERY
+
+Before fixing anything, create a repository-wide security inventory.
+
+Inspect all relevant files, including:
+
+- firestore.rules
+- firestore.rules.test.ts
+- firebase-applet-config.json
+- firebase-blueprint.json
+- firebase.json
+- .firebaserc
+- .env.example
+- .gitignore
+- package.json
+- all lockfiles
+- server.ts
+- server/**
+- backend/**
+- Python dependency files
+- requirements.txt
+- pyproject.toml
+- Dockerfiles, if present
+- deployment configuration
+- .github/workflows/security-ci.yml
+- other GitHub Actions workflows
+- existing security middleware
+- authentication and authorization services
+- database access services
+- API routes
+- frontend API clients
+- agent runtime and tool execution services
+- audit and evidence services
+
+Discover additional security-sensitive files beyond this list.
+
+Search the entire repository for:
+
+- Firebase Admin initialization.
+- Firebase client initialization.
+- Firestore reads and writes.
+- Authentication token verification.
+- Authorization checks.
+- Administrator role assignment.
+- Privilege escalation paths.
+- Direct database access.
+- Unprotected API routes.
+- Sensitive environment variables.
+- Hardcoded credentials.
+- Debug configuration.
+- CORS configuration.
+- File upload handlers.
+- Shell execution.
+- Dynamic code execution.
+- External HTTP requests.
+- SQL and NoSQL query construction.
+- AI model invocation.
+- Prompt construction.
+- Tool execution.
+- Logging of sensitive data.
+
+Create a vulnerability inventory with:
+
+- Finding ID.
+- Affected file and location.
+- Vulnerability description.
+- Severity: Critical, High, Medium or Low.
+- Exploitability.
+- Potential impact.
+- Root cause.
+- Dependencies and affected workflows.
+- Recommended remediation.
+- Test required to prove the fix.
+
+Do not classify a theoretical issue as a confirmed vulnerability without inspecting the relevant implementation.
+
+Prioritize actual exploitable vulnerabilities.
+
+---
+
+# PART 3 — FIREBASE AND FIRESTORE SECURITY
+## Highest priority
+
+Perform a complete security audit of Firebase Authentication and Firestore.
+
+Files to inspect include:
+
+- firestore.rules
+- firestore.rules.test.ts
+- Firebase configuration files.
+- Firebase initialization.
+- Firebase Admin SDK initialization.
+- Firestore repositories and services.
+- Authentication middleware.
+- User profile and role management.
+- Agent identity and authorization storage.
+- All Firestore collection access patterns.
+
+## 3.1 Complete Firestore Rules Analysis
+
+Read the ENTIRE firestore.rules file.
+
+Do not inspect only the first few lines.
+
+Inspect every:
+
+- rules_version declaration.
+- service block.
+- match block.
+- nested match block.
+- allow expression.
+- read permission.
+- create permission.
+- update permission.
+- delete permission.
+- helper function.
+- role check.
+- ownership check.
+- recursive wildcard.
+- collection-specific exception.
+
+Important: Firestore allow statements across matching rules are additive. A broad allow in another matching block can grant access even when a global deny block exists.
+
+Identify all overlapping match blocks and evaluate the effective permissions.
+
+Check whether:
+
+- Users can read their own private data.
+- Users can read another user's private data.
+- Users can modify another user's documents.
+- Users can create documents with another user's UID.
+- Users can change ownership fields.
+- Users can change their own role.
+- Users can assign themselves administrator privileges.
+- Users can modify administrator records.
+- Users can manipulate trusted identity or permission fields.
+- Users can write audit or evidence records they should not control.
+- Users can alter agent trust or delegation records.
+- Users can access sensitive configuration.
+- Unauthenticated users can read or write protected collections.
+- Collection group queries expose unauthorized documents.
+
+## 3.2 Ownership Enforcement
+
+For every user-owned collection, verify ownership at the document level.
+
+Where applicable, enforce:
+
+- Authentication is present.
+- Authenticated UID matches the document owner.
+- The document's owner cannot be changed by an ordinary user.
+- Sensitive fields cannot be modified by the document owner.
+- Reads and writes are restricted to authorized principals.
+
+Do not assume a frontend query filter provides security.
+
+The Firestore rules themselves must enforce the access restrictions.
+
+Ensure query patterns are compatible with the security rules.
+
+## 3.3 Administrator and Role Security
+
+Inspect the actual role storage architecture.
+
+Determine whether roles are stored in:
+
+- Firebase custom claims.
+- Firestore user documents.
+- A dedicated authorization service.
+- Another trusted server-side system.
+
+Choose the existing trusted source of authority.
+
+Requirements:
+
+- A normal authenticated user must never be able to grant themselves administrator privileges.
+- A user must not be able to edit their own trusted role fields.
+- A user must not be able to modify another user's role.
+- Role assignment must happen through a properly authenticated and authorized server-side operation.
+- Administrator authorization must be enforced by the backend.
+- Client-provided role names must never be treated as proof of authority.
+- Firestore rules must validate trusted claims or protected role records as appropriate.
+- Custom claim changes must be handled securely and account for token refresh.
+- Do not introduce circular authorization dependencies.
+
+Never trust fields such as:
+
+role: "admin"
+
+when they can be written by the requesting user.
+
+## 3.4 Default-Deny Architecture
+
+Preserve a default-deny security posture.
+
+Review all explicit permissions.
+
+Do not introduce broad wildcard permissions merely to fix application errors.
+
+Every permitted operation must have a documented reason.
+
+Sensitive collections should use explicit, narrowly scoped permissions.
+
+For every collection, establish:
+
+- Who can read.
+- Who can create.
+- Who can update.
+- Who can delete.
+- Which fields can change.
+- Which role or ownership condition is required.
+
+Where appropriate, make audit, evidence, identity, policy and security-event records immutable to ordinary users.
+
+Do not prevent legitimate server-side administrative operations.
+
+Remember that Firebase Admin SDK operations bypass Firestore Security Rules. Therefore, server-side authorization must independently protect Admin SDK access.
+
+## 3.5 Field-Level Security
+
+Where supported by the existing data model, restrict sensitive fields.
+
+Protect fields such as:
+
+- role
+- permissions
+- ownerId
+- userId
+- tenantId
+- trustLevel
+- agentIdentity
+- delegation
+- approvalStatus
+- policy
+- securityStatus
+- evidenceHash
+- audit metadata
+- system configuration
+
+Do not permit untrusted clients to change server-managed fields.
+
+Use affected-key validation and appropriate immutable-field checks.
+
+Avoid unnecessarily rejecting legitimate updates to unrelated fields.
+
+## 3.6 Firestore Security Rules Testing
+
+Extend firestore.rules.test.ts.
+
+Use the Firebase Emulator Suite and @firebase/rules-unit-testing if compatible with the current project.
+
+Create test identities for:
+
+1. Unauthenticated user.
+2. Normal authenticated user A.
+3. Normal authenticated user B.
+4. Authorized administrator.
+5. Revoked or restricted user where supported.
+
+Test:
+
+- Unauthenticated reads.
+- Unauthenticated writes.
+- Own-document reads.
+- Own-document writes.
+- Cross-user reads.
+- Cross-user writes.
+- Cross-user deletes.
+- Ownership manipulation.
+- Self-promotion to administrator.
+- Modification of another user's role.
+- Access to protected collections.
+- Unauthorized audit modifications.
+- Unauthorized evidence modifications.
+- Unauthorized policy modifications.
+- Administrator-only operations.
+- Allowed legitimate user operations.
+- Allowed legitimate administrator operations.
+- Collection group query restrictions.
+- Field-level manipulation.
+- Default-deny behavior.
+
+Test both positive and negative cases.
+
+A secure ruleset must allow legitimate operations and reject unauthorized operations.
+
+Do not simply make all tests pass by denying everything.
+
+## 3.7 Deployed Rules Consistency
+
+Compare:
+
+- Local firestore.rules.
+- Firebase project configuration.
+- Deployment target.
+- Available deployed rules information.
+- Relevant deployment history or metadata where accessible.
+
+Determine whether deployed rules match the repository.
+
+If actual deployed rules cannot be retrieved, explicitly report that deployed consistency is unverified.
+
+Do not claim deployment success based only on a local test.
+
+Do not deploy automatically.
+
+Provide exact commands and deployment steps for authorized deployment.
+
+---
+
+# PART 4 — NODE.JS AND EXPRESS API SECURITY
+## Critical priority
+
+Inspect the complete Node.js backend, including server.ts, server/**, route registration, middleware and all API endpoints.
+
+Build a complete API security inventory.
+
+Identify:
+
+- Public endpoints.
+- Authenticated endpoints.
+- User-level endpoints.
+- Administrator endpoints.
+- Agent-to-agent endpoints.
+- Tool execution endpoints.
+- AI endpoints.
+- WebSocket endpoints.
+- Internal service endpoints.
+- Health and diagnostics endpoints.
+
+For every endpoint, determine the required authentication, authorization, input validation, rate limiting and audit requirements.
+
+## 4.1 Firebase Authentication Middleware
+
+Implement or strengthen centralized authentication middleware.
+
+For protected routes:
+
+1. Extract the Firebase ID token from the appropriate authorization header.
+2. Validate its format.
+3. Verify the token using Firebase Admin SDK.
+4. Verify signature, expiry, issuer, audience and relevant revocation requirements.
+5. Obtain the authenticated UID from the verified token.
+6. Construct a trusted request identity.
+7. Reject invalid, expired or revoked credentials.
+8. Never trust UID, email, role or administrator flags supplied in the request body.
+
+Use verified Firebase identity as the source of authenticated user identity.
+
+Do not decode JWT payloads without signature verification.
+
+If the project uses another established authentication mechanism, preserve it only after verifying that it is secure and consistently enforced.
+
+Support controlled development and test authentication without allowing test bypasses in production.
+
+## 4.2 Centralized Role-Based Access Control
+
+Implement or strengthen centralized authorization middleware.
+
+Provide reusable authorization checks such as:
+
+- requireAuthenticatedUser
+- requireRole
+- requirePermission
+- requireOwnership
+- requireAgentAuthorization
+- requireDelegation
+- requireAdministrator
+
+Use the project's existing RBAC architecture where possible.
+
+Requirements:
+
+- Server-side enforcement.
+- Least privilege.
+- Explicit permission checks.
+- Resource-level authorization.
+- Tenant isolation where applicable.
+- No frontend-only access control.
+- No role escalation through request payloads.
+- No default administrator permissions.
+- Immediate enforcement of revocation where the architecture supports it.
+
+Review every sensitive endpoint.
+
+A hidden button is not authorization.
+
+## 4.3 API Input Validation
+
+Use the existing Zod implementation or introduce it only if necessary.
+
+Validate all untrusted input:
+
+- Request body.
+- URL parameters.
+- Query parameters.
+- Headers where relevant.
+- Uploaded metadata.
+- WebSocket events.
+- Tool arguments.
+- AI input.
+- RAG document metadata.
+
+Requirements:
+
+- Strict schemas.
+- Correct primitive types.
+- String length limits.
+- Numeric range limits.
+- Array length limits.
+- Enum validation.
+- Safe object structures.
+- Rejection of unexpected security-sensitive fields.
+- Consistent validation errors.
+- Protection against oversized or deeply nested input.
+
+Prevent mass assignment.
+
+Do not allow clients to submit protected fields such as:
+
+- role
+- isAdmin
+- ownerId
+- verified
+- trustLevel
+- permission overrides
+- approval status
+- system policy
+- internal execution state
+
+unless a specific authorized server-side workflow explicitly permits the operation.
+
+Validation must happen before business logic executes.
+
+## 4.4 Rate Limiting and Abuse Prevention
+
+Implement endpoint-specific rate limiting.
+
+Prioritize:
+
+- Login-related operations.
+- Token-sensitive operations.
+- Password or identity operations.
+- AI/Gemini requests.
+- Agent task creation.
+- Tool execution.
+- Document ingestion.
+- Memory writes.
+- Evidence queries.
+- Approval operations.
+- Expensive computation.
+- WebSocket connection and event rates.
+
+Requirements:
+
+- Appropriate per-IP limits.
+- Per-user limits where authenticated.
+- Per-agent limits where appropriate.
+- Global concurrency limits.
+- Request size limits.
+- Timeout enforcement.
+- Safe handling of rate-limit storage.
+- Clear 429 responses.
+
+Use existing infrastructure where possible.
+
+If limits use process-local memory, document that they are not distributed across instances.
+
+Do not pretend that process-local rate limiting provides global enforcement.
+
+## 4.5 HTTP Security Headers
+
+Inspect and implement Helmet or the project's equivalent.
+
+Configure appropriate:
+
+- Content Security Policy.
+- Strict Transport Security in HTTPS production environments.
+- X-Content-Type-Options.
+- Referrer Policy.
+- Frame protection.
+- Permissions Policy.
+
+Do not apply a blindly copied CSP that breaks legitimate application scripts, styles, WebSockets or required provider integrations.
+
+Test the actual frontend after applying security headers.
+
+Avoid unsafe-inline and unsafe-eval where feasible. If exceptions are required, justify them and scope them narrowly.
+
+## 4.6 CORS Security
+
+Inspect the actual frontend and backend deployment topology.
+
+Configure explicit trusted origins.
+
+Requirements:
+
+- No wildcard origin in production when credentials are enabled.
+- Restrict allowed methods.
+- Restrict allowed headers.
+- Handle preflight correctly.
+- Validate origin behavior.
+- Do not treat CORS as authentication.
+- Support local development separately from production.
+
+Use TRUSTFABRIC_CORS_ORIGINS or the project's existing configuration where applicable.
+
+Never silently allow every origin because an environment variable is missing.
+
+## 4.7 Request Size and Resource Limits
+
+Apply reasonable limits to:
+
+- JSON bodies.
+- URL-encoded bodies.
+- File uploads.
+- Document ingestion.
+- WebSocket messages.
+- AI prompts.
+- Tool output.
+- RAG chunks.
+
+Add appropriate timeouts and concurrency protection.
+
+Prevent memory exhaustion and denial-of-service conditions caused by oversized or repeated requests.
+
+## 4.8 Error Handling
+
+Create or strengthen centralized error handling.
+
+Production responses must never expose:
+
+- Stack traces.
+- Internal filesystem paths.
+- Environment variables.
+- Database connection strings.
+- API keys.
+- Private tokens.
+- Internal service details.
+- Raw exception objects.
+
+Use consistent structured errors with safe error codes and correlation IDs.
+
+Keep detailed diagnostic information in protected server-side logs.
+
+Do not log secrets or entire sensitive request bodies.
+
+---
+
+# PART 5 — AI, GEMINI AND AUTONOMOUS AGENT SECURITY
+
+AETHERON is an autonomous AI security platform. Its AI infrastructure must receive special attention.
+
+Inspect:
+
+- Gemini provider integration.
+- API key configuration.
+- Agent execution engine.
+- Agent orchestration.
+- Prompt registry.
+- Prompt construction.
+- Agent message routing.
+- Tool dispatcher.
+- Secure Tool Execution Gateway.
+- Agent memory.
+- RAG ingestion and retrieval.
+- Model output parsing.
+- AI-generated task assignments.
+
+## 5.1 Gemini API Key Protection
+
+Requirements:
+
+- Gemini API keys must remain server-side.
+- Never expose keys through frontend environment variables.
+- Never return keys through APIs.
+- Never print keys in logs.
+- Never store keys in browser storage.
+- Never include keys in source control.
+- Use deployment environment secrets.
+- Validate missing or malformed configuration safely.
+
+Remember that VITE_ prefixed environment variables are generally exposed to frontend builds.
+
+Do not place private server secrets in frontend-exposed configuration.
+
+## 5.2 Prompt Injection and Jailbreak Protection
+
+Integrate existing Stage 7A protections.
+
+Protect against:
+
+- Direct prompt injection.
+- Indirect prompt injection.
+- Jailbreak attempts.
+- Retrieved-document instructions.
+- Tool-output prompt injection.
+- Agent-to-agent malicious instructions.
+- Context manipulation.
+- Attempts to override system policies.
+- Attempts to extract secrets.
+- Attempts to manipulate authorization.
+
+Treat all user input, retrieved documents, external content, tool output and incoming agent messages as untrusted data.
+
+Maintain clear separation between trusted instructions and untrusted content.
+
+Do not assume that prompt filtering alone provides security.
+
+Enforce permissions independently of model reasoning.
+
+## 5.3 Secure AI Tool Execution
+
+Integrate Stage 7B.
+
+Every AI tool invocation must pass through the secure gateway.
+
+Enforce:
+
+- Agent identity.
+- Authorization.
+- Permission scope.
+- Delegation validity.
+- Input schema validation.
+- Risk classification.
+- Approval requirements.
+- Execution timeout.
+- Output validation.
+- Audit recording.
+
+Prevent:
+
+- Arbitrary shell execution.
+- Arbitrary code execution.
+- Unauthorized filesystem access.
+- Unauthorized network requests.
+- Tool parameter manipulation.
+- Privilege escalation.
+- Direct gateway bypass.
+- Unsafe output reuse.
+
+The LLM must never become the authority deciding its own permissions.
+
+## 5.4 Agent-to-Agent Trust
+
+Integrate Stage 7C.
+
+Verify:
+
+- Sender identity.
+- Recipient identity.
+- Message integrity.
+- Message authenticity.
+- Delegation scope.
+- Expiry.
+- Replay protection.
+- Revocation.
+- Authorization.
+- Message correlation.
+
+Do not trust a client-provided agent ID.
+
+Do not allow unauthorized agents to impersonate registered agents.
+
+## 5.5 AI Usage and Cost Controls
+
+Implement:
+
+- Per-user request limits.
+- Per-agent execution limits.
+- Maximum task steps.
+- Maximum execution duration.
+- Maximum token budget where supported.
+- Maximum concurrent AI operations.
+- Controlled retries.
+- Cancellation.
+- Provider timeouts.
+- Safe failure behavior.
+
+Prevent unlimited agent loops and uncontrolled model invocation.
+
+---
+
+# PART 6 — SECRETS AND ENVIRONMENT SECURITY
+
+Inspect every repository file and Git-tracked file for secrets.
+
+Review:
+
+- .env
+- .env.*
+- .env.example
+- Firebase configuration.
+- Service account JSON.
+- Private keys.
+- Certificates.
+- Gemini API keys.
+- Database credentials.
+- OAuth secrets.
+- Access tokens.
+- Webhook secrets.
+- GitHub Actions secrets usage.
+- Docker configuration.
+- Build output.
+- Source maps.
+- Logs and generated artifacts.
+
+## 6.1 Secret Classification
+
+Distinguish:
+
+1. Public configuration.
+2. Public Firebase web API keys.
+3. Private server secrets.
+4. Service account credentials.
+5. Signing keys.
+6. Database credentials.
+7. Deployment secrets.
+
+Do not incorrectly classify a Firebase web API key as a Firebase Admin private key.
+
+A Firebase web API key is generally a public project identifier. It should still have appropriate API restrictions, but Firestore authorization depends on authentication and security rules.
+
+## 6.2 Secret Remediation
+
+For actual exposed private secrets:
+
+- Identify the affected credential.
+- Determine where it is used.
+- Rotate or revoke it through the appropriate provider.
+- Update deployment configuration.
+- Remove it from tracked source files.
+- Prevent future commits.
+- Verify that the application continues to function.
+
+Do not merely delete a secret from the current file if it has already been committed to Git history.
+
+Do not print discovered secret values in the completion report.
+
+Do not automatically revoke credentials or rewrite Git history without explicit authorization.
+
+## 6.3 Environment Configuration
+
+Ensure:
+
+- .env files are properly ignored.
+- .env.example contains placeholders only.
+- Required environment variables are validated at startup.
+- Missing production secrets cause safe startup failure for security-critical services.
+- Development and production configurations are separated.
+- No secret defaults exist.
+- No credentials are embedded in source code.
+
+Review relevant variables, including:
+
+- GEMINI_API_KEY
+- FIREBASE_PROJECT_ID
+- Firebase Admin credentials or supported workload identity configuration.
+- TRUSTFABRIC_BOOTSTRAP_ADMIN_ENABLED
+- TRUSTFABRIC_BOOTSTRAP_ADMIN_UID
+- TRUSTFABRIC_CORS_ORIGINS
+- SESSION_SECRET where applicable.
+- Other actual application secrets.
+
+Respect the existing deployment architecture.
+
+Bootstrap administrator creation must remain disabled by default after initialization. Do not enable a bootstrap account automatically.
+
+---
+
+# PART 7 — PYTHON BACKEND SECURITY
+
+Inspect the complete separate Python backend.
+
+First identify the framework and actual architecture.
+
+Do not assume Flask, FastAPI or Django without checking.
+
+Inspect:
+
+- Application entry point.
+- Routers.
+- Middleware.
+- Authentication.
+- Authorization.
+- Database connections.
+- Data models.
+- Request schemas.
+- File uploads.
+- External integrations.
+- Configuration.
+- Dependency manifests.
+- Deployment settings.
+
+## 7.1 Authentication
+
+Every protected route must validate authentication using a trusted mechanism.
+
+If the Python backend receives Firebase tokens:
+
+- Verify token signatures using the appropriate Firebase Admin mechanism.
+- Validate issuer, audience, expiry and relevant revocation requirements.
+- Obtain identity from the verified token.
+- Never trust request-body user IDs or roles.
+
+If another secure authentication mechanism is already used, audit and preserve it.
+
+## 7.2 Authorization
+
+Implement or strengthen:
+
+- Role checks.
+- Resource ownership checks.
+- Tenant isolation.
+- Permission checks.
+- Administrative restrictions.
+- Agent-level authorization where applicable.
+
+Do not assume Node.js authorization automatically protects a separately reachable Python service.
+
+## 7.3 Input Validation
+
+Use appropriate schemas and validation for all untrusted input.
+
+Protect against:
+
+- Injection.
+- Unsafe deserialization.
+- Path traversal.
+- Malformed payloads.
+- Excessive input sizes.
+- Unexpected data types.
+- Unsafe file paths.
+- Mass assignment.
+
+Use parameterized database queries.
+
+Never construct SQL queries by directly concatenating untrusted values.
+
+## 7.4 File Upload Security
+
+If uploads exist, inspect and secure them.
+
+Implement:
+
+- File size limits.
+- Extension allowlists.
+- MIME and actual file signature checks where applicable.
+- Safe filenames.
+- Path traversal protection.
+- Storage outside executable/static directories where appropriate.
+- Access control.
+- Malware scanning where available and justified.
+- Safe error handling.
+
+Do not trust a filename or Content-Type header alone.
+
+## 7.5 Python Production Configuration
+
+Ensure:
+
+- Debug mode disabled in production.
+- Trusted CORS origins.
+- Secure exception handling.
+- Safe logging.
+- Secure database configuration.
+- Appropriate timeouts.
+- Dependency pinning.
+- No development credentials in production.
+- No publicly exposed internal diagnostics.
+
+---
+
+# PART 8 — WEBSOCKET AND REAL-TIME SECURITY
+
+AETHERON uses real-time agent communication.
+
+Inspect the existing WebSocket implementation.
+
+Requirements:
+
+- Authenticate connections.
+- Authorize subscriptions.
+- Bind connections to verified identities.
+- Prevent cross-user task subscriptions.
+- Prevent unauthorized agent subscriptions.
+- Validate event schemas.
+- Enforce message size limits.
+- Apply connection and message rate limits.
+- Handle heartbeat and timeout.
+- Protect against replay where relevant.
+- Revalidate authorization for sensitive actions.
+- Handle revoked agents.
+- Clean up disconnected sessions.
+- Prevent event leakage.
+- Avoid broadcasting private memory, secrets or internal prompts.
+
+Integrate with Stage 7C.
+
+WebSocket transport must never bypass secure agent messaging.
+
+If WebSocket connections use cookies or credentials, inspect cross-site connection and origin protections.
+
+---
+
+# PART 9 — DATABASE AND DATA ACCESS SECURITY
+
+Inspect all database access paths.
+
+Identify:
+
+- Direct client database access.
+- Firebase Admin SDK operations.
+- Firestore repositories.
+- Python database connections.
+- Data serialization.
+- Tenant and ownership boundaries.
+- Audit and evidence storage.
+- Memory storage.
+- RAG document storage.
+
+Requirements:
+
+- Enforce least privilege.
+- Validate resource ownership.
+- Avoid mass assignment.
+- Protect sensitive fields.
+- Use parameterized queries.
+- Restrict database credentials.
+- Avoid exposing internal IDs as authorization proof.
+- Protect audit records.
+- Preserve evidence integrity.
+- Avoid unauthorized bulk export.
+- Validate all administrative operations.
+
+Pay particular attention to Admin SDK usage because Admin SDK operations bypass Firestore Security Rules.
+
+Every privileged server-side database operation must have its own authorization boundary.
+
+---
+
+# PART 10 — DEPENDENCY AND SUPPLY-CHAIN SECURITY
+
+Inspect every package manifest and lockfile.
+
+Include:
+
+- Root Node.js dependencies.
+- Server dependencies.
+- Frontend dependencies.
+- Python dependencies.
+- Build tools.
+- CI/CD actions.
+- Docker base images where applicable.
+
+Run available dependency audits.
+
+Identify:
+
+- Known vulnerabilities.
+- Abandoned dependencies.
+- Insecure versions.
+- Transitive dependency vulnerabilities.
+- Unnecessary dependencies.
+- Unpinned dependencies.
+- Supply-chain risks.
+
+Requirements:
+
+- Prefer compatible patched versions.
+- Preserve lockfile consistency.
+- Avoid unnecessary major upgrades.
+- Do not blindly update every package.
+- Check runtime compatibility.
+- Run tests after upgrades.
+- Document unresolved advisories.
+- Distinguish exploitable runtime vulnerabilities from development-only findings.
+
+Review the existing model supply-chain security implementation and preserve its provenance and verification capabilities.
+
+---
+
+# PART 11 — CI/CD AND SECURITY AUTOMATION
+
+Inspect:
+
+.github/workflows/security-ci.yml
+
+Also inspect all other workflow files.
+
+Verify the actual behavior of:
+
+- Gitleaks.
+- Semgrep.
+- Dependency scanning.
+- TypeScript checks.
+- Unit tests.
+- Integration tests.
+- Firebase rules tests.
+- Python tests.
+- Build validation.
+- Secret scanning.
+
+## 11.1 Security Gate Requirements
+
+Configure the workflow so that appropriate serious security failures fail the build.
+
+At minimum:
+
+- Confirmed exposed private secrets must fail.
+- Critical dependency vulnerabilities must fail or require an explicit documented exception.
+- Security-critical tests must fail the workflow when failing.
+- Type errors must fail where applicable.
+- Firebase rules tests must execute.
+- Python security tests must execute.
+- Production build failures must fail.
+- Required security scans must not silently skip.
+
+Do not make CI green by suppressing findings, disabling checks or changing exit codes.
+
+Avoid unnecessary duplicate scans.
+
+Pin third-party GitHub Actions to verified commit SHAs where practical.
+
+Use least-privilege workflow permissions.
+
+Do not expose repository secrets to untrusted pull request code.
+
+Do not deploy automatically as part of security remediation unless deployment is explicitly authorized.
+
+---
+
+# PART 12 — CROSS-LAYER SECURITY INTEGRATION
+
+This section is critical.
+
+Do not fix individual files in isolation.
+
+Trace the complete request and data flow across all layers.
+
+For example:
+
+Frontend
+→ API client
+→ Authentication middleware
+→ Authorization middleware
+→ Validation
+→ Business service
+→ Database access
+→ Audit service
+→ Response.
+
+For AI execution:
+
+User request
+→ Authenticated API
+→ Agent authorization
+→ Prompt protection
+→ Orchestrator
+→ Agent identity verification
+→ Secure tool gateway
+→ Risk assessment
+→ Approval where required
+→ Tool execution
+→ Output validation
+→ ORACLE ZERO audit
+→ Response.
+
+For Firebase:
+
+User authentication
+→ Verified identity
+→ Firestore security rules
+→ Collection-level access
+→ Document ownership
+→ Field-level restrictions.
+
+For Python:
+
+Authenticated request
+→ Verified identity
+→ Authorization
+→ Input validation
+→ Business logic
+→ Database operation
+→ Safe response.
+
+Verify that no layer can be bypassed by accessing another endpoint or service directly.
+
+## Mandatory integration principles
+
+- Authentication establishes identity.
+- Authorization establishes permission.
+- Validation establishes acceptable input.
+- Business logic enforces the operation.
+- Security controls evaluate risk.
+- Audit records provide traceability.
+- Verification checks the evidence.
+
+These are separate responsibilities and must not be confused.
+
+A frontend permission check is not backend authorization.
+
+A Firestore deny rule does not secure Firebase Admin SDK access.
+
+A CORS policy is not authentication.
+
+Prompt filtering is not authorization.
+
+An audit log is not proof that an operation was authorized.
+
+A successful build is not proof of security.
+
+---
+
+# PART 13 — SECURITY TESTING STRATEGY
+
+Build a comprehensive, repeatable security test suite.
+
+Do not rely only on static analysis.
+
+Include:
+
+### A. Authentication tests
+
+- Missing token.
+- Invalid token.
+- Expired token.
+- Revoked token.
+- Wrong audience or issuer.
+- Tampered token.
+- Valid normal user.
+- Valid administrator.
+
+### B. Authorization tests
+
+- Cross-user access.
+- Cross-tenant access.
+- Role escalation.
+- Privilege manipulation.
+- Unauthorized administrative operations.
+- Unauthorized agent operations.
+- Revoked permissions.
+- Delegation violations.
+
+### C. Input validation tests
+
+- Missing fields.
+- Unexpected fields.
+- Oversized strings.
+- Invalid enums.
+- Invalid IDs.
+- Deeply nested payloads.
+- Malformed JSON.
+- Mass assignment.
+- Invalid tool arguments.
+
+### D. API abuse tests
+
+- Rate-limit enforcement.
+- Oversized body rejection.
+- Timeout handling.
+- Excessive concurrency.
+- Repeated expensive AI requests.
+- Unauthorized endpoint access.
+
+### E. Firebase tests
+
+- Unauthenticated access.
+- User A accessing User B.
+- Role manipulation.
+- Ownership manipulation.
+- Admin-only actions.
+- Default-deny behavior.
+- Collection group restrictions.
+- Legitimate allowed workflows.
+
+### F. AI security tests
+
+- Prompt injection.
+- Jailbreak.
+- Indirect prompt injection.
+- RAG poisoning.
+- Tool parameter manipulation.
+- Unauthorized tool execution.
+- Agent impersonation.
+- Replayed messages.
+- Secret extraction attempts.
+- Unlimited agent loop attempts.
+
+### G. Python tests
+
+- Unauthenticated protected route.
+- Unauthorized role.
+- Input injection.
+- Path traversal.
+- Unsafe file upload.
+- Debug leakage.
+- Database access control.
+
+### H. Secrets and CI tests
+
+- Secret scanning.
+- Placeholder environment configuration.
+- Production configuration validation.
+- Dependency scanning.
+- Workflow failure behavior.
+
+Use automated tests wherever possible.
+
+Use the Firebase Emulator for Firestore rules tests.
+
+Use isolated test data.
+
+Never run destructive security tests against production data.
+
+---
+
+# PART 14 — REMEDIATION EXECUTION ORDER
+
+Implement fixes in the following order.
+
+Do not skip ahead when a critical dependency remains unresolved.
+
+## PRIORITY 1 — FIREBASE SECURITY
+
+- Complete rules inspection.
+- Fix ownership vulnerabilities.
+- Fix role escalation.
+- Fix unauthorized writes.
+- Fix broad or overlapping permissions.
+- Strengthen field restrictions.
+- Expand rules tests.
+- Validate deployed consistency where possible.
+
+## PRIORITY 2 — NODE.JS API SECURITY
+
+- Secure Firebase token verification.
+- Centralize authorization.
+- Review every route.
+- Add schema validation.
+- Protect administrator operations.
+- Add endpoint-specific rate limiting.
+- Configure CORS.
+- Add security headers.
+- Add body limits.
+- Secure errors.
+
+## PRIORITY 3 — SECRETS AND CONFIGURATION
+
+- Inspect repository for private credentials.
+- Remove genuine exposed secrets.
+- Document required rotation.
+- Validate environment configuration.
+- Secure deployment settings.
+- Check Git ignore rules.
+- Review bootstrap administrator behavior.
+
+## PRIORITY 4 — PYTHON BACKEND
+
+- Secure authentication.
+- Secure authorization.
+- Validate input.
+- Protect database access.
+- Secure uploads where applicable.
+- Harden production settings.
+- Review dependencies.
+
+## PRIORITY 5 — AI AND REAL-TIME SECURITY
+
+- Secure Gemini configuration.
+- Validate prompts and model output.
+- Enforce agent identity.
+- Secure WebSocket connections.
+- Protect memory and RAG.
+- Enforce secure tool execution.
+- Apply execution and usage limits.
+
+## PRIORITY 6 — DATABASE AND SUPPLY CHAIN
+
+- Secure Admin SDK operations.
+- Enforce ownership and tenant boundaries.
+- Review dependencies.
+- Address high-risk advisories.
+- Verify lockfiles.
+
+## PRIORITY 7 — CI/CD AND FINAL VALIDATION
+
+- Strengthen security workflows.
+- Run all security tests.
+- Run regression tests.
+- Run type checks.
+- Run production builds.
+- Produce final findings and remediation report.
+
+---
+
+# PART 15 — REGRESSION AND FUNCTIONALITY PRESERVATION
+
+AETHERON must continue functioning after remediation.
+
+Specifically preserve and validate:
+
+- Firebase login and session handling.
+- User registration and profile operations.
+- Administrator workflows.
+- Agent registration and identity.
+- Agent Universe.
+- Agent orchestration.
+- Gemini-powered execution.
+- Real-time WebSocket communication.
+- Secure agent messaging.
+- Delegation and revocation.
+- Secure tool execution.
+- Agent memory.
+- Secure RAG.
+- Data classification.
+- Threat detection.
+- Risk assessment.
+- Policy enforcement.
+- Dual approval where implemented.
+- PROOFLOOP verification.
+- ORACLE ZERO audit and evidence.
+- Attack Simulation Lab.
+- All existing application routes.
+- Existing dashboards and analytics.
+
+Run the existing tests before and after remediation where feasible.
+
+If an existing test fails before changes, identify it as a pre-existing failure rather than silently attributing it to the remediation.
+
+Do not delete or weaken regression tests.
+
+If a security fix requires a legitimate API contract change, update all affected clients, tests and documentation together.
+
+---
+
+# PART 16 — IMPLEMENTATION AND CHANGE MANAGEMENT
+
+Before editing, create a remediation plan.
+
+For each finding:
+
+1. Identify the root cause.
+2. Identify all affected components.
+3. Identify existing reusable security controls.
+4. Determine the smallest safe fix.
+5. Implement the fix.
+6. Update relevant tests.
+7. Run targeted tests.
+8. Run regression tests.
+9. Document the result.
+
+Prefer small, understandable, reviewable changes.
+
+Avoid large unstructured code replacements.
+
+Preserve file organization and established coding conventions.
+
+Do not introduce unnecessary dependencies.
+
+Do not remove functionality just because it is difficult to secure.
+
+If a finding cannot be safely fixed without more information, document it as unresolved and explain exactly what is needed.
+
+## Production and deployment safety
+
+Do not:
+
+- Deploy Firebase rules automatically.
+- Deploy backend code automatically.
+- Rotate production credentials automatically.
+- Delete production data.
+- Modify production user roles.
+- Disable production security services.
+- Rewrite Git history.
+- Change external service configuration.
+
+These actions require explicit authorization.
+
+Prepare deployment instructions instead.
+
+---
+
+# PART 17 — FINAL SECURITY ACCEPTANCE CRITERIA
+
+The remediation is complete only when the following conditions are demonstrated.
+
+### Firebase
+
+- All rules blocks have been inspected.
+- Default-deny is preserved.
+- Cross-user access is prevented.
+- Role escalation is prevented.
+- Admin privileges are server-controlled.
+- Field restrictions are enforced.
+- Rules tests cover positive and negative cases.
+- Deployed consistency is verified or explicitly marked unverified.
+
+### Node.js API
+
+- Protected endpoints verify authenticated identity.
+- Administrator endpoints enforce server-side authorization.
+- Resource ownership is checked.
+- Input schemas cover untrusted requests.
+- Sensitive endpoints have appropriate rate limits.
+- CORS is restricted in production.
+- Security headers are configured.
+- Request sizes are bounded.
+- Production errors do not leak internals.
+
+### Secrets
+
+- No confirmed private credentials remain exposed in tracked working files.
+- Environment examples contain placeholders only.
+- Secret rotation requirements are documented.
+- Frontend builds do not expose private backend secrets.
+- Bootstrap administrator behavior is safe.
+
+### Python
+
+- Protected routes authenticate users.
+- Authorization is enforced independently.
+- Input and database operations are protected.
+- Uploads are secured if present.
+- Production debug behavior is disabled.
+
+### AI and agent security
+
+- Gemini keys remain server-side.
+- Agent identity is verified.
+- Tool execution passes through Stage 7B.
+- Prompt injection protections are integrated.
+- RAG content remains untrusted.
+- Revocation and delegation are enforced.
+- Execution limits are enforced.
+
+### CI/CD
+
+- Security workflows execute.
+- Critical checks fail the build.
+- Findings are not suppressed to obtain a green build.
+- Existing regression tests pass, or failures are clearly documented.
+
+### Functional integrity
+
+- Existing application features remain operational.
+- No unauthorized access path has been introduced.
+- No security control has been silently bypassed.
+- No critical functionality has been removed.
+
+---
+
+# PART 18 — FINAL SECURITY REPORT
+
+At the end, produce a detailed, evidence-based report.
+
+Use this structure:
+
+## A. Executive Summary
+
+- Overall security posture.
+- Most serious findings.
+- Critical risks addressed.
+- Remaining blockers.
+
+## B. Original Vulnerability Inventory
+
+For every finding:
+
+- Finding ID.
+- Severity.
+- Affected file.
+- Root cause.
+- Exploit scenario.
+- Actual impact.
+
+## C. Remediation Report
+
+For every finding:
+
+- Files modified.
+- Fix implemented.
+- Security mechanism integrated.
+- Tests added.
+- Verification result.
+
+## D. Firebase Security Report
+
+- Rules architecture.
+- Collection access matrix.
+- Role enforcement.
+- Ownership enforcement.
+- Default-deny validation.
+- Rules test results.
+- Deployed rules comparison status.
+
+## E. API Security Report
+
+- Authentication coverage.
+- Authorization coverage.
+- Route protection.
+- Validation coverage.
+- Rate limits.
+- CORS.
+- HTTP headers.
+- Error handling.
+
+## F. Secrets and Configuration Report
+
+- Secret scanning results.
+- Exposed credential findings without revealing values.
+- Rotation requirements.
+- Environment configuration.
+- Frontend exposure checks.
+
+## G. Python Security Report
+
+- Authentication.
+- Authorization.
+- Input validation.
+- Database security.
+- Upload protection.
+- Production configuration.
+
+## H. AI and Agent Security Report
+
+- Gemini configuration.
+- Prompt protection.
+- Tool execution.
+- Agent identity.
+- RAG security.
+- WebSocket security.
+- Execution limits.
+
+## I. CI/CD Report
+
+- Gitleaks.
+- Semgrep.
+- Dependency audit.
+- Firebase rules tests.
+- Python tests.
+- TypeScript checks.
+- Build results.
+
+## J. Regression Report
+
+Show which existing application features were validated.
+
+## K. Remaining Risks
+
+List every unresolved finding honestly.
+
+For each unresolved issue, explain:
+- Why it remains unresolved.
+- Its severity.
+- What is required to fix it.
+- Whether it blocks production deployment.
+
+## L. Final Status
+
+Assign one status to each finding:
+
+- FIXED AND VERIFIED.
+- FIXED, PARTIALLY VERIFIED.
+- MITIGATED.
+- NOT FIXED.
+- UNVERIFIED.
+- ACCEPTED RISK.
+
+Never label a vulnerability FIXED AND VERIFIED without passing the relevant verification.
+
+Do not claim the whole application is secure simply because tests pass.
+
+Provide a final security readiness assessment based on actual evidence.
+
+---
+
+# FINAL EXECUTION DIRECTIVE
+
+Perform this work on the complete existing AETHERON repository.
+
+Inspect first. Understand the architecture. Identify vulnerabilities. Remediate systematically. Integrate fixes across layers. Test thoroughly. Preserve functionality. Report honestly.
+
+Do not stop after generating an audit report.
+
+Do not provide only recommendations.
+
+Actually implement the safe, necessary fixes.
+
+Do not blindly rewrite the application or replace the existing security architecture.
+
+Do not skip difficult vulnerabilities.
+
+Do not suppress failures.
+
+Do not fabricate successful test results.
+
+Do not claim production deployment or live verification without evidence.
+
+**Your goal is to make AETHERON substantially more secure through real, integrated, tested engineering—not superficial code changes.**
+
+Complete the entire remediation scope in this task, subject to the available environment and safe execution boundaries. Do not begin an unrelated development phase automatically.
